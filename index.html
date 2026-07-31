@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Wheel Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- TOP NAVIGATION -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <h1>FUN-SPIN</h1>
+                <p class="subtitle">"ARRAY VERSION"</p>
+            </div>
+            <div class="nav-right">
+                <div class="status-badge round-status">
+                    <span class="label">Round:</span>
+                    <span class="value" id="current-round-display">1</span>
+                </div>
+                <div class="status-badge question-status">
+                    <span class="label">Question:</span>
+                    <span class="value" id="question-counter-display">1</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- SETTINGS BAR -->
+        <div class="settings-bar">
+            <button id="btn-theme" class="icon-btn" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">🌙</button>
+            <button id="btn-sound" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+            <button id="btn-fullscreen" class="icon-btn" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+            <div class="spacer"></div>
+            <button id="btn-reset-questions" class="text-btn">Reset Questions</button>
+            <button id="btn-reset-game" class="text-btn danger-btn">Reset Game</button>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- LEFT PANEL: THE WHEEL -->
+            <section class="wheel-section card glass">
+                <div class="wheel-container">
+                    <div class="pointer"></div>
+                    <canvas id="wheel-canvas" width="400" height="400"></canvas>
+                </div>
+                <div class="wheel-controls">
+                    <button id="btn-spin" class="primary-btn pulse-anim">SPIN THE WHEEL</button>
+                </div>
+                <div class="quote-container" id="quote-container">
+                    <p class="quote-text">"Every interview starts with strong fundamentals."</p>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: QUESTION CARD -->
+            <section class="question-section card glass" id="question-card" style="display: none;">
+                <div class="question-header">
+                    <div class="category-badge" id="q-category">Category</div>
+                    <div class="timer-container">
+                        <svg class="progress-ring" width="60" height="60">
+                            <circle class="progress-ring__circle" stroke-width="4" fill="transparent" r="26" cx="30" cy="30"/>
+                        </svg>
+                        <span class="timer-text" id="timer-display">20</span>
+                    </div>
+                </div>
+                
+                <h2 class="question-title" id="q-title">Question Title</h2>
+                
+                <div class="code-container" id="code-container" style="display: none;">
+                    <pre><code id="q-code" class="language-java"></code></pre>
+                </div>
+                
+                <div class="options-grid" id="q-options">
+                    <!-- Options will be injected here -->
+                </div>
+                
+                <div class="explanation-container" id="explanation-container" style="display: none;">
+                    <h3 class="explanation-title">Explanation</h3>
+                    <p id="q-explanation"></p>
+                    <div id="corrected-code-container" style="display: none;">
+                        <h4>Corrected Code:</h4>
+                        <pre><code id="q-corrected-code" class="language-java"></code></pre>
+                    </div>
+                </div>
+
+                <div class="question-controls">
+                    <button id="btn-reveal" class="secondary-btn" disabled>Reveal Answer</button>
+                    <button id="btn-next" class="primary-btn" style="display: none;">Next Question</button>
+                </div>
+            </section>
+            
+            <!-- EMPTY STATE QUESTION PANEL -->
+            <section class="question-section card glass empty-state" id="question-empty-state">
+                <div class="empty-icon">🎯</div>
+                <h2>Ready to Play?</h2>
+                <p>Spin the wheel to get your first question!</p>
+            </section>
+
+        </main>
+
+        <!-- BOTTOM SCOREBOARD -->
+        <footer class="scoreboard single-player">
+            <div class="team-card player-card active-team" id="player-card">
+                <div class="team-header">
+                    <h2>Your Score</h2>
+                    <div class="score" id="player-score">0</div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODALS -->
+    
+    <!-- Generic Popup Modal (Lucky Spin, Bonus, Risk) -->
+    <div class="modal-overlay" id="event-modal">
+        <div class="modal-content card glass animate-pop">
+            <h2 id="event-title" class="event-title">Event!</h2>
+            <div id="event-icon" class="event-icon">🎉</div>
+            <p id="event-desc" class="event-desc">Description of the event</p>
+            <button id="btn-close-event" class="primary-btn mt-4">Continue</button>
+        </div>
+    </div>
+
+    <!-- Final Winner Screen Modal -->
+    <div class="modal-overlay" id="winner-modal">
+        <div class="modal-content winner-card animate-pop">
+            <div class="trophy-icon">🏆</div>
+            <h2>Placement Champion</h2>
+            <h1 id="winner-team-name" class="winner-name">Congratulations!</h1>
+            <p class="final-score-text">Final Score: <span id="winner-score-val">100</span></p>
+            <canvas id="confetti-canvas"></canvas>
+            <button id="btn-play-again" class="primary-btn mt-4">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Audio Elements for preloading (Sources will be set in JS from assets/) -->
+    <audio id="audio-tick" preload="auto"></audio>
+    <audio id="audio-click" preload="auto"></audio>
+    <audio id="audio-ding" preload="auto"></audio>
+    <audio id="audio-buzzer" preload="auto"></audio>
+    <audio id="audio-sparkle" preload="auto"></audio>
+    <audio id="audio-applause" preload="auto"></audio>
+
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
