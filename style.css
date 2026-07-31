@@ -1,26 +1,26 @@
 :root {
-    /* Color Palette */
-    --primary: #2F6B7D; /* Deep Calm Blue */
-    --secondary: #4E8C8A; /* Soft Teal */
-    --accent: #F4B860; /* Muted Gold */
-    --bg: #F0F4F8;
-    --bg-gradient: linear-gradient(135deg, #F0F4F8 0%, #D9E2EC 100%);
+    /* Color Palette - Professional Corporate */
+    --primary: #1E3A8A; /* Deep Navy Blue */
+    --secondary: #3B82F6; /* Bright Royal Blue */
+    --accent: #F59E0B; /* Professional Amber */
+    --bg: #F8FAFC;
+    --bg-gradient: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
     --card: #FFFFFF;
-    --text: #102A43;
-    --success: #4CAF50;
-    --error: #E35D5D;
-    --border: #BCCCDC;
-    --shadow: 0 10px 25px rgba(16, 42, 67, 0.08);
-    --glass-bg: rgba(255, 255, 255, 0.85);
-    --glass-border: rgba(255, 255, 255, 0.4);
+    --text: #0F172A;
+    --success: #10B981;
+    --error: #EF4444;
+    --border: #CBD5E1;
+    --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    --glass-bg: rgba(255, 255, 255, 0.9);
+    --glass-border: rgba(255, 255, 255, 0.5);
     --border-radius: 16px;
     --transition: all 0.3s ease;
 }
 
 [data-theme="dark"] {
-    --primary: #4FA3BF; 
-    --secondary: #63ADA9;
-    --accent: #F7D08A;
+    --primary: #3B82F6; /* Bright Royal Blue */
+    --secondary: #60A5FA; /* Soft Blue */
+    --accent: #FBBF24; /* Soft Amber */
     --bg: #0F172A;
     --bg-gradient: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
     --card: #1E293B;
