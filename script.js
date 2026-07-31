@@ -468,32 +468,37 @@ btnFullscreen.addEventListener('click', () => {
     }
 });
 
+// Helper to rebuild question pools with 5 random questions per category
+function rebuildQuestionPools() {
+    categories.forEach(cat => {
+        let catQuestions = questionsDB.filter(q => q.category === cat.name);
+        shuffleArray(catQuestions);
+        questionPool[cat.name] = catQuestions.slice(0, 5);
+    });
+    activeCategories = [...categories];
+    drawWheel();
+}
+
 btnResetGame.addEventListener('click', () => {
     if(confirm("Are you sure you want to reset the entire game? Scores will be lost.")) {
         score = 0;
         currentRound = 1;
         questionCount = 1;
-        activeCategories = [...categories];
+        rebuildQuestionPools();
         updateScoreBoard();
         updateHeaderUI();
         questionCard.style.display = 'none';
         emptyState.style.display = 'flex';
         btnSpin.disabled = false;
         btnSpin.classList.add('pulse-anim');
-        drawWheel();
         clearInterval(timerInterval);
     }
 });
 
 btnResetQuestions.addEventListener('click', () => {
     if(confirm("Refill all question pools and reset the wheel?")) {
-        categories.forEach(cat => {
-            questionPool[cat.name] = questionsDB.filter(q => q.category === cat.name);
-            shuffleArray(questionPool[cat.name]);
-        });
-        activeCategories = [...categories];
-        drawWheel();
-        alert("Questions reset successfully.");
+        rebuildQuestionPools();
+        alert("Questions reset successfully. Each category now has 5 new random questions.");
     }
 });
 
