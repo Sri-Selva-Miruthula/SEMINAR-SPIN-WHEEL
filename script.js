@@ -11,6 +11,48 @@ let currentQuestion = null;
 let currentCategoryName = null;
 let activeCategories = [...categories];
 
+// Game Timer & Stats
+let gameTimerSeconds = 15 * 60; // 15 minutes
+let gameTimerInterval = null;
+let categoryStats = {};
+
+function updateGameTimerDisplay() {
+    const min = Math.floor(gameTimerSeconds / 60);
+    const sec = gameTimerSeconds % 60;
+    const displayStr = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+    const badge = document.querySelector('.game-timer-badge');
+    
+    const displayEl = document.getElementById('game-timer-display');
+    if(displayEl) displayEl.textContent = displayStr;
+    
+    if(badge) {
+        if (gameTimerSeconds <= 60) {
+            badge.classList.remove('warning');
+            badge.classList.add('critical');
+        } else if (gameTimerSeconds <= 300) {
+            badge.classList.add('warning');
+            badge.classList.remove('critical');
+        } else {
+            badge.classList.remove('warning', 'critical');
+        }
+    }
+}
+
+function startGameTimer() {
+    clearInterval(gameTimerInterval);
+    gameTimerSeconds = 15 * 60;
+    updateGameTimerDisplay();
+    
+    gameTimerInterval = setInterval(() => {
+        gameTimerSeconds--;
+        updateGameTimerDisplay();
+        if (gameTimerSeconds <= 0) {
+            clearInterval(gameTimerInterval);
+            showWinnerScreen(); // Time's up
+        }
+    }, 1000);
+}
+
 // Audio Elements
 const audioElements = {
     tick: document.getElementById('audio-tick'),
@@ -339,6 +381,12 @@ function showQuestionCard(category) {
     
     questionCard.style.display = 'flex';
     
+    // Initialize stats for this category if not present
+    if (!categoryStats[category.name]) {
+        categoryStats[category.name] = { total: 0, correct: 0 };
+    }
+    categoryStats[category.name].total++;
+    
     // Start Timer
     let maxTime = 20;
     if (category.name === 'Rapid Fire') maxTime = 8;
@@ -400,6 +448,9 @@ btnReveal.addEventListener('click', () => {
         if (currentCategoryName === 'Bonus Round') pts = 30;
         if (currentCategoryName === 'Risk Round') pts = 40;
         score += pts;
+        if (categoryStats[currentCategoryName]) {
+            categoryStats[currentCategoryName].correct++;
+        }
         updateScoreBoard();
     }
     
@@ -420,10 +471,6 @@ btnNext.addEventListener('click', () => {
 
 function nextTurn() {
     questionCount++;
-    if (questionCount > 20) {
-        showWinnerScreen();
-        return;
-    }
     currentRound = questionCount;
     
     updateHeaderUI();
@@ -436,8 +483,8 @@ function nextTurn() {
 
 // UI Updates
 function updateHeaderUI() {
-    currentRoundDisp.textContent = currentRound;
-    questionCounterDisp.textContent = questionCount;
+    if(currentRoundDisp) currentRoundDisp.textContent = currentRound;
+    if(questionCounterDisp) questionCounterDisp.textContent = questionCount - 1; // Since nextTurn increments immediately, we display completed questions
 }
 
 function updateScoreBoard() {
@@ -484,6 +531,7 @@ btnResetGame.addEventListener('click', () => {
         score = 0;
         currentRound = 1;
         questionCount = 1;
+        categoryStats = {};
         rebuildQuestionPools();
         updateScoreBoard();
         updateHeaderUI();
@@ -492,6 +540,7 @@ btnResetGame.addEventListener('click', () => {
         btnSpin.disabled = false;
         btnSpin.classList.add('pulse-anim');
         clearInterval(timerInterval);
+        startGameTimer(); // Restart the 15m timer
     }
 });
 
@@ -504,9 +553,52 @@ btnResetQuestions.addEventListener('click', () => {
 
 // Final Winner Screen
 function showWinnerScreen() {
+    clearInterval(gameTimerInterval); // Stop game timer
+    clearInterval(timerInterval); // Stop question timer if running
     playSound('applause');
     
     winnerScoreVal.textContent = score;
+    
+    // Generate results body
+    const resultsBody = document.getElementById('results-body');
+    if (resultsBody) {
+        resultsBody.innerHTML = '';
+        let statsHtml = '';
+        const playedCategories = Object.keys(categoryStats);
+        
+        if (playedCategories.length === 0) {
+            statsHtml = '<div class="results-summary">You didn\'t play any rounds yet!</div>';
+        } else {
+            playedCategories.forEach(catName => {
+                const stats = categoryStats[catName];
+                const percent = Math.round((stats.correct / stats.total) * 100);
+                
+                let badgeClass = 'improve';
+                let badgeText = 'Needs Improvement';
+                
+                if (percent >= 80) {
+                    badgeClass = 'strong';
+                    badgeText = 'Strong';
+                } else if (percent >= 50) {
+                    badgeClass = 'good';
+                    badgeText = 'Good';
+                }
+                
+                statsHtml += `
+                    <div class="result-category">
+                        <div class="result-cat-info">
+                            <span class="result-cat-name">${catName}</span>
+                            <span class="result-cat-stats">${stats.correct} / ${stats.total} Correct (${percent}%)</span>
+                        </div>
+                        <div class="result-badge ${badgeClass}">${badgeText}</div>
+                    </div>
+                `;
+            });
+            statsHtml += '<div class="results-summary">Great effort! Focus on the "Needs Improvement" fields to master arrays.</div>';
+        }
+        resultsBody.innerHTML = statsHtml;
+    }
+    
     winnerModal.classList.add('active');
     
     triggerConfetti();
@@ -580,6 +672,7 @@ function triggerConfetti() {
 
 // Initial Update
 updateHeaderUI();
+startGameTimer();
 document.body.setAttribute('data-theme', 'dark');
 btnTheme.textContent = '☀️';
 

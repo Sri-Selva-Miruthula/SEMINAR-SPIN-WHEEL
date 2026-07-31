@@ -19,13 +19,13 @@
                 <p class="subtitle">"ARRAY VERSION"</p>
             </div>
             <div class="nav-right">
-                <div class="status-badge round-status">
-                    <span class="label">Round:</span>
-                    <span class="value" id="current-round-display">1</span>
+                <div class="status-badge game-timer-badge">
+                    <span class="label">⏱ Time Left</span>
+                    <span class="value" id="game-timer-display">15:00</span>
                 </div>
                 <div class="status-badge question-status">
-                    <span class="label">Question:</span>
-                    <span class="value" id="question-counter-display">1</span>
+                    <span class="label">Questions:</span>
+                    <span class="value" id="question-counter-display">0</span>
                 </div>
             </div>
         </header>
@@ -126,13 +126,14 @@
         </div>
     </div>
 
-    <!-- Final Winner Screen Modal -->
+    <!-- Final Results Screen Modal -->
     <div class="modal-overlay" id="winner-modal">
-        <div class="modal-content winner-card animate-pop">
+        <div class="modal-content winner-card animate-pop" style="max-width: 650px;">
             <div class="trophy-icon">🏆</div>
-            <h2>Placement Champion</h2>
-            <h1 id="winner-team-name" class="winner-name">Congratulations!</h1>
-            <p class="final-score-text">Final Score: <span id="winner-score-val">100</span></p>
+            <h2>Time's Up!</h2>
+            <h1 id="winner-team-name" class="winner-name">Your Results</h1>
+            <p class="final-score-text">Total Score: <span id="winner-score-val">0</span></p>
+            <div id="results-body" class="results-body"></div>
             <canvas id="confetti-canvas"></canvas>
             <button id="btn-play-again" class="primary-btn mt-4">Play Again</button>
         </div>
