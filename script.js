@@ -9,6 +9,7 @@ let timerInterval = null;
 let currentTimer = 0;
 let currentQuestion = null;
 let currentCategoryName = null;
+let activeCategories = [...categories];
 
 // Audio Elements
 const audioElements = {
@@ -110,7 +111,8 @@ let animationFrame;
 
 // Draw Wheel
 function drawWheel() {
-    const numSlices = categories.length;
+    if (activeCategories.length === 0) return; // Prevent division by zero if empty
+    const numSlices = activeCategories.length;
     const sliceAngle = (Math.PI * 2) / numSlices;
     const centerX = wheelCanvas.width / 2;
     const centerY = wheelCanvas.height / 2;
@@ -126,7 +128,7 @@ function drawWheel() {
         ctx.arc(centerX, centerY, radius, angle, angle + sliceAngle);
         ctx.closePath();
         
-        ctx.fillStyle = categories[i].color;
+        ctx.fillStyle = activeCategories[i].color;
         ctx.fill();
         
         // Add subtle border
@@ -143,7 +145,7 @@ function drawWheel() {
         ctx.font = "bold 16px Poppins";
         ctx.shadowColor = "rgba(0,0,0,0.5)";
         ctx.shadowBlur = 4;
-        ctx.fillText(categories[i].name, radius - 20, 5);
+        ctx.fillText(activeCategories[i].name, radius - 20, 5);
         ctx.restore();
     }
 }
@@ -153,6 +155,10 @@ drawWheel();
 // Spin Logic
 function spinWheel() {
     if (isSpinning) return;
+    if (activeCategories.length === 0) {
+        showWinnerScreen();
+        return;
+    }
     playSound('click');
     isSpinning = true;
     btnSpin.disabled = true;
@@ -176,7 +182,7 @@ function spinWheel() {
         currentAngle += spinVelocity;
         
         // Tick sound logic
-        const sliceAngle = (Math.PI * 2) / categories.length;
+        const sliceAngle = (Math.PI * 2) / activeCategories.length;
         if (Math.abs(currentAngle - lastTickAngle) >= sliceAngle) {
             playSound('tick');
             lastTickAngle = currentAngle;
@@ -201,7 +207,7 @@ btnSpin.addEventListener('click', spinWheel);
 
 function determineWinner() {
     drawWheel();
-    const sliceAngle = (Math.PI * 2) / categories.length;
+    const sliceAngle = (Math.PI * 2) / activeCategories.length;
     // The pointer is at the top (-90 degrees or 270 degrees)
     // We calculate which slice is under the pointer.
     let normalizedAngle = currentAngle % (Math.PI * 2);
@@ -212,7 +218,7 @@ function determineWinner() {
     if (relativeAngle < 0) relativeAngle += Math.PI * 2;
 
     const winningIndex = Math.floor(relativeAngle / sliceAngle);
-    const winningCategory = categories[winningIndex];
+    const winningCategory = activeCategories[winningIndex];
     
     currentCategoryName = winningCategory.name;
     
@@ -273,7 +279,18 @@ function showQuestionCard(category) {
     const pool = questionPool[category.name];
     if (!pool || pool.length === 0) {
         // No more questions in this category
-        alert("No more questions in " + category.name + ". Spin again!");
+        eventTitle.textContent = "Great Job!";
+        eventDesc.textContent = `You have done great in ${category.name}!`;
+        eventIcon.textContent = '🌟';
+        eventModal.classList.add('active');
+        
+        // Remove category from active pool
+        const catIndex = activeCategories.findIndex(c => c.name === category.name);
+        if (catIndex > -1) {
+            activeCategories.splice(catIndex, 1);
+            drawWheel();
+        }
+        
         btnSpin.disabled = false;
         btnSpin.classList.add('pulse-anim');
         emptyState.style.display = 'flex';
@@ -456,22 +473,26 @@ btnResetGame.addEventListener('click', () => {
         score = 0;
         currentRound = 1;
         questionCount = 1;
+        activeCategories = [...categories];
         updateScoreBoard();
         updateHeaderUI();
         questionCard.style.display = 'none';
         emptyState.style.display = 'flex';
         btnSpin.disabled = false;
         btnSpin.classList.add('pulse-anim');
+        drawWheel();
         clearInterval(timerInterval);
     }
 });
 
 btnResetQuestions.addEventListener('click', () => {
-    if(confirm("Refill all question pools?")) {
+    if(confirm("Refill all question pools and reset the wheel?")) {
         categories.forEach(cat => {
             questionPool[cat.name] = questionsDB.filter(q => q.category === cat.name);
             shuffleArray(questionPool[cat.name]);
         });
+        activeCategories = [...categories];
+        drawWheel();
         alert("Questions reset successfully.");
     }
 });
