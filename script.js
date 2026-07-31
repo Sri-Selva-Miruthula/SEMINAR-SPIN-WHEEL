@@ -12,7 +12,7 @@ let currentCategoryName = null;
 let activeCategories = [...categories];
 
 // Game Timer & Stats
-let gameTimerSeconds = 15 * 60; // 15 minutes
+let gameTimerSeconds = 7 * 60; // 7 minutes
 let gameTimerInterval = null;
 let categoryStats = {};
 
@@ -40,7 +40,7 @@ function updateGameTimerDisplay() {
 
 function startGameTimer() {
     clearInterval(gameTimerInterval);
-    gameTimerSeconds = 15 * 60;
+    gameTimerSeconds = 7 * 60;
     updateGameTimerDisplay();
     
     gameTimerInterval = setInterval(() => {
