@@ -626,6 +626,36 @@ body {
 @media (max-width: 768px) {
     .top-nav { flex-direction: column; text-align: center; gap: 15px; }
     .nav-right { justify-content: center; flex-wrap: wrap; }
-    .scoreboard { grid-template-columns: 1fr; }
+    .scoreboard { display: block; }
     .wheel-container { transform: scale(0.8); height: 320px; }
+}
+
+/* SPRINKLES BACKGROUND */
+.sprinkle {
+    position: fixed;
+    top: -20px;
+    width: 6px;
+    height: 18px;
+    border-radius: 3px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: -1; /* Place behind other content */
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.6;
+    }
+    90% {
+        opacity: 0.6;
+    }
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
 }

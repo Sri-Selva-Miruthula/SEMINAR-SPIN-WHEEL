@@ -3,7 +3,7 @@ let score = 0;
 let currentRound = 1;
 let questionCount = 1;
 let soundEnabled = true;
-let isDarkTheme = false;
+let isDarkTheme = true;
 
 let timerInterval = null;
 let currentTimer = 0;
@@ -554,3 +554,34 @@ function triggerConfetti() {
 
 // Initial Update
 updateHeaderUI();
+document.body.setAttribute('data-theme', 'dark');
+btnTheme.textContent = '☀️';
+
+// Sprinkles Background Animation
+function createSprinkle() {
+    const sprinkle = document.createElement('div');
+    sprinkle.classList.add('sprinkle');
+    sprinkle.style.left = Math.random() * 100 + 'vw';
+    sprinkle.style.animationDuration = Math.random() * 5 + 5 + 's'; // 5s to 10s falling time
+    // Use professional colors for sprinkles
+    const colors = ['#3B82F6', '#60A5FA', '#FBBF24', '#10B981', '#34D399'];
+    sprinkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    // Random slight tilt initially
+    sprinkle.style.transform = `rotate(${Math.random() * 360}deg)`;
+    
+    document.body.appendChild(sprinkle);
+    
+    // Cleanup after animation completes
+    setTimeout(() => {
+        if (sprinkle.parentNode) {
+            sprinkle.remove();
+        }
+    }, 10000); // Max animation time is 10s
+}
+
+// Generate a new sprinkle randomly every 800ms to 2000ms
+function scheduleNextSprinkle() {
+    createSprinkle();
+    setTimeout(scheduleNextSprinkle, Math.random() * 1200 + 800);
+}
+scheduleNextSprinkle();
